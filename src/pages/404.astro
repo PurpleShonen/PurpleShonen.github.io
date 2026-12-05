@@ -1,29 +1,73 @@
 ---
 import Breadcrumbs from '@/components/Breadcrumbs.astro'
-import Link from '@/components/Link.astro'
 import PageHead from '@/components/PageHead.astro'
-import { buttonVariants } from '@/components/ui/button'
+import { getRecentPosts } from '@/lib/data-utils'
 import Layout from '@/layouts/Layout.astro'
-import { cn } from '@/lib/utils'
+import { Icon } from 'astro-icon/components'
+
+const recent = await getRecentPosts(3)
+const routes = [
+  { href: '/blog', label: 'All writeups' },
+  { href: '/projects', label: 'Projects' },
+  { href: '/about', label: 'About and résumé' },
+]
 ---
 
 <Layout class="max-w-3xl">
-  <PageHead slot="head" title="404" />
-  <Breadcrumbs items={[{ label: '???', icon: 'lucide:circle-help' }]} />
+  <PageHead slot="head" title="Page not found" noindex />
+  <Breadcrumbs items={[{ label: 'Not found', icon: 'lucide:file-question' }]} />
 
-  <section
-    class="flex flex-col items-center justify-center gap-y-4 text-center"
-  >
-    <div class="max-w-md">
-      <h1 class="mb-4 text-3xl font-medium">404: Page not found</h1>
-      <p class="prose">Oops! The page you're looking for doesn't exist.</p>
-    </div>
-    <Link
-      href="/"
-      class={cn(buttonVariants({ variant: 'outline' }), 'flex gap-x-1.5 group')}
-    >
-      <span class="transition-transform group-hover:-translate-x-1">&larr;</span
-      > Go to home page
-    </Link>
+  <section class="pt-6 sm:pt-12">
+    <h1 class="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">
+      This page doesn’t exist
+    </h1>
+    <p class="text-muted-foreground mt-3 max-w-[56ch] leading-relaxed">
+      The link may be old, or the post may have moved. The latest writeups are
+      below, or start from one of these.
+    </p>
+
+    <ul class="mt-6 flex flex-wrap gap-x-6 text-[0.95rem]" role="list">
+      {
+        routes.map((r, i) => (
+          <li>
+            <a
+              href={r.href}
+              class:list={[
+                'group link-sweep tap-target hover:text-accent inline-flex items-center gap-1',
+                i === 0 ? 'text-foreground font-semibold' : 'text-muted-foreground',
+              ]}
+            >
+              {r.label}
+              <Icon
+                name="lucide:arrow-right"
+                class="size-3.5 opacity-60 transition-[opacity,translate] duration-300 group-hover:translate-x-0.5 group-hover:opacity-100"
+              />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="mt-14" aria-labelledby="recent-heading">
+    <h2 id="recent-heading" class="mb-2 text-xl font-semibold">
+      Latest writeups
+    </h2>
+    <ul class="border-b" role="list">
+      {
+        recent.map((post) => (
+          <li class="border-t">
+            <a href={`/blog/${post.id}`} class="group block py-4">
+              <span class="group-hover:text-accent font-medium transition-colors">
+                {post.data.title}
+              </span>
+              <span class="text-muted-foreground mt-0.5 block text-sm">
+                {post.data.description}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
   </section>
 </Layout>

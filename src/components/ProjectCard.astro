@@ -6,9 +6,12 @@ import type { CollectionEntry } from 'astro:content'
 
 interface Props {
   project: CollectionEntry<'projects'>
+  /** Heading level for the name: 3 under a section h2, 2 directly under the page h1. */
+  level?: 2 | 3
 }
 
-const { project } = Astro.props
+const { project, level = 3 } = Astro.props
+const Heading = `h${level}` as 'h2' | 'h3'
 const { link, image, name, description, startDate, endDate, tags } =
   project.data
 ---
@@ -45,7 +48,7 @@ const { link, image, name, description, startDate, endDate, tags } =
   }
 
   <div class:list={['min-w-0', !image && 'sm:col-span-2']}>
-    <h3
+    <Heading
       class="group-hover:text-accent inline-flex items-center gap-1.5 text-lg leading-snug font-semibold tracking-[-0.015em] transition-colors"
     >
       {name}
@@ -57,12 +60,12 @@ const { link, image, name, description, startDate, endDate, tags } =
           />
         )
       }
-    </h3>
+    </Heading>
     <p class="text-muted-foreground mt-1.5 text-[0.95rem] leading-relaxed">
       {description}
     </p>
     <p
-      class="text-muted-foreground/80 mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[0.8125rem]"
+      class="text-muted-foreground mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[0.8125rem]"
     >
       {
         startDate && (
@@ -74,7 +77,7 @@ const { link, image, name, description, startDate, endDate, tags } =
     </p>
     {
       tags && tags.length > 0 && (
-        <p class="text-muted-foreground/70 mt-1 text-[0.8125rem]">
+        <p class="text-muted-foreground mt-1 text-[0.8125rem]">
           {tags.join(', ')}
         </p>
       )

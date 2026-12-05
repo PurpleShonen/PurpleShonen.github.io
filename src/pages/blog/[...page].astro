@@ -84,7 +84,7 @@ const years = Object.keys(postsByYear).sort((a, b) => parseInt(b) - parseInt(a))
                 class="group text-muted-foreground hover:text-accent inline-flex items-baseline gap-1 transition-colors"
               >
                 #{tag}
-                <span class="text-muted-foreground/60 group-hover:text-accent/70 text-xs tabular-nums">
+                <span class="text-muted-foreground group-hover:text-accent/70 text-xs tabular-nums">
                   {count}
                 </span>
               </a>
@@ -136,7 +136,7 @@ const years = Object.keys(postsByYear).sort((a, b) => parseInt(b) - parseInt(a))
           <p class="text-muted-foreground mt-3 max-w-[62ch] leading-relaxed">
             {featured.data.description}
           </p>
-          <p class="text-muted-foreground/80 mt-3 text-[0.8125rem]">
+          <p class="text-muted-foreground mt-3 text-[0.8125rem]">
             <time datetime={featured.data.date.toISOString()}>
               {formatDate(featured.data.date)}
             </time>

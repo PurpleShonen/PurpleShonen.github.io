@@ -64,11 +64,14 @@
 
     if (headword) {
       split = SplitText.create(headword, { type: 'words,chars', mask: 'chars' })
+      // The masks clip to the tight 0.95 line box, which shaves descenders
+      // (the y in An·a·lyst). Extend each mask downward without moving layout.
+      gsap.set(split.masks, { paddingBottom: '0.2em', marginBottom: '-0.2em' })
       const n = split.chars.length
       tl.from(
         split.chars,
         {
-          yPercent: 110,
+          yPercent: 130,
           stagger: Math.min(0.028, HEADWORD_SPREAD / Math.max(n - 1, 1)),
         },
         media.length ? 0.12 : 0,

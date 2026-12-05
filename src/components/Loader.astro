@@ -80,9 +80,17 @@
   const root = document.documentElement
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+  // The page entrance starts once, as the overlay starts lifting, so the
+  // two overlap instead of queueing; the class comes off when it is gone.
+  let released = false
+  const release = () => {
+    if (released) return
+    released = true
+    document.dispatchEvent(new Event('loader:done'))
+  }
   const done = () => {
     root.classList.remove('is-loading')
-    document.dispatchEvent(new Event('loader:done'))
+    release()
   }
 
   function runIntro() {
@@ -101,7 +109,7 @@
     const ready = Promise.race([
       Promise.all([
         document.fonts?.ready ?? Promise.resolve(),
-        new Promise((r) => setTimeout(r, 650)),
+        new Promise((r) => setTimeout(r, 400)),
       ]),
       new Promise((r) => setTimeout(r, 1600)),
     ])
@@ -117,6 +125,7 @@
           duration: 0.75,
           ease: 'expo.inOut',
         })
+        .call(release, undefined, '<0.3')
         .set(overlay, { autoAlpha: 0, clipPath: 'none' })
     })
   }

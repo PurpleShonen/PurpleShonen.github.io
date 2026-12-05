@@ -4,27 +4,31 @@ import PageHead from '@/components/PageHead.astro'
 import ProjectCard from '@/components/ProjectCard.astro'
 import { HERO_LINKS, SITE } from '@/consts'
 import Layout from '@/layouts/Layout.astro'
-import { getAllProjects, getRecentPosts } from '@/lib/data-utils'
+import { getAllProjects, getFeaturedPosts } from '@/lib/data-utils'
 import { Icon } from 'astro-icon/components'
 import { Image } from 'astro:assets'
 import avatar from '@/content/authors/logo.jpg'
 
-const blog = await getRecentPosts(SITE.featuredPostCount)
+const blog = await getFeaturedPosts(SITE.featuredPostCount)
 const projects = (await getAllProjects()).slice(0, 2)
 
+// Résumé and Email lead: they are the two actions a hiring visitor came for.
+const email = HERO_LINKS.find((l) => l.href.startsWith('mailto:'))
 const links = [
-  { href: '/resume.pdf', label: 'Résumé', external: false },
-  ...HERO_LINKS.map((l) => ({ ...l, external: true })),
-]
+  { href: '/resume.pdf', label: 'Résumé', primary: true, download: true },
+  ...(email ? [{ ...email, primary: true }] : []),
+  ...HERO_LINKS.filter((l) => l !== email).map((l) => ({ ...l, primary: false })),
+].map((l) => ({ download: false, ...l, external: l.href.startsWith('http') }))
 
 const CREDLY = 'https://www.credly.com/users/rahuljoriya'
+const BADGE = 'https://www.credly.com/badges/'
 const certifications = [
-  { name: 'CompTIA Security+', issuer: 'CompTIA' },
-  { name: 'Certified in Cybersecurity (CC)', issuer: 'ISC2' },
-  { name: 'ISO/IEC 27001 Lead Auditor', issuer: 'Mastermind Assurance' },
-  { name: 'CS50x: Introduction to Computer Science', issuer: 'Harvard · edX' },
-  { name: 'LFS101: Introduction to Linux', issuer: 'The Linux Foundation' },
-  { name: 'Cybersecurity Fundamentals', issuer: 'IBM SkillsBuild' },
+  { name: 'CompTIA Security+', issuer: 'CompTIA', badge: 'ea6b048a-927e-47c6-9e13-f0c13e506a8b' },
+  { name: 'Certified in Cybersecurity (CC)', issuer: 'ISC2', badge: '6d904561-a859-4e35-a077-419ffd6d6d33' },
+  { name: 'ISO/IEC 27001 Lead Auditor', issuer: 'Mastermind Assurance', badge: '3e7e48e1-ba0e-4054-ae13-0a4fdd646dd2' },
+  { name: 'CS50x: Introduction to Computer Science', issuer: 'Harvard · edX', badge: 'b0aa8684-9d09-47c6-8bc7-9a05c229ac54' },
+  { name: 'LFS101: Introduction to Linux', issuer: 'The Linux Foundation', badge: '5922f724-9782-4e06-982f-4a794db44b46' },
+  { name: 'Cybersecurity Fundamentals', issuer: 'IBM SkillsBuild', badge: 'fe751831-6719-49a6-8f2c-4b0bb48d5ba3' },
 ]
 ---
 
@@ -82,31 +86,41 @@ const certifications = [
 
     <ul
       data-intro
-      class="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-[0.95rem]"
+      class="mt-10 flex flex-wrap gap-x-6 gap-y-5 text-[0.95rem]"
       role="list"
     >
       {
-        links.map((l, i) => (
+        links.map((l) => (
           <li>
             <a
               href={l.href}
               target={l.external ? '_blank' : undefined}
               rel={l.external ? 'noopener' : undefined}
+              download={l.download || undefined}
+              title={l.download ? 'Download résumé (PDF)' : undefined}
               class:list={[
-                'group link-sweep hover:text-accent inline-flex items-center gap-1',
-                i === 0
+                'group link-sweep tap-target hover:text-accent inline-flex items-center gap-1',
+                l.primary
                   ? 'text-foreground font-semibold'
                   : 'text-muted-foreground',
               ]}
             >
               {l.label}
               <Icon
-                name={i === 0 ? 'lucide:arrow-down' : 'lucide:arrow-up-right'}
+                name={
+                  l.download
+                    ? 'lucide:arrow-down'
+                    : l.external
+                      ? 'lucide:arrow-up-right'
+                      : 'lucide:arrow-right'
+                }
                 class:list={[
                   'size-3.5 opacity-60 transition-[opacity,translate] duration-300 group-hover:opacity-100',
-                  i === 0
+                  l.download
                     ? 'group-hover:translate-y-0.5'
-                    : 'group-hover:translate-x-0.5 group-hover:-translate-y-0.5',
+                    : l.external
+                      ? 'group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
+                      : 'group-hover:translate-x-0.5',
                 ]}
               />
             </a>
@@ -179,14 +193,52 @@ const certifications = [
     <ul class="grid border-b sm:grid-cols-2 sm:gap-x-8" role="list">
       {
         certifications.map((c) => (
-          <li class="border-t py-4" data-reveal>
-            <p class="font-medium">{c.name}</p>
-            {c.issuer && (
-              <p class="text-muted-foreground mt-0.5 text-sm">{c.issuer}</p>
-            )}
+          <li class="border-t" data-reveal>
+            <a
+              href={BADGE + c.badge}
+              target="_blank"
+              rel="noopener"
+              class="group block py-4"
+              aria-label={`${c.name}, ${c.issuer}: verify on Credly`}
+            >
+              <span class="group-hover:text-accent flex items-baseline justify-between gap-3 font-medium transition-colors">
+                {c.name}
+                <Icon
+                  name="lucide:arrow-up-right"
+                  class="size-3.5 shrink-0 opacity-0 transition-[opacity,translate] duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 group-focus-visible:opacity-100"
+                />
+              </span>
+              <span class="text-muted-foreground mt-0.5 block text-sm">
+                {c.issuer}
+              </span>
+            </a>
           </li>
         ))
       }
+    </ul>
+  </section>
+
+  <section class="mt-14 pb-4 sm:mt-16" aria-labelledby="contact-heading" data-reveal>
+    <h2 id="contact-heading" class="text-xl font-semibold">Get in touch</h2>
+    <p class="text-muted-foreground mt-2 max-w-[52ch] leading-relaxed">
+      Hiring for a SOC or blue-team role, or want to talk about a writeup?
+      Email is the quickest way to reach me.
+    </p>
+    <ul class="mt-5 flex flex-wrap gap-x-6 text-[0.95rem]" role="list">
+      {email && (
+        <li>
+          <a href={email.href} class="group link-sweep tap-target hover:text-accent text-foreground inline-flex items-center gap-1 font-semibold">
+            {email.href.replace('mailto:', '')}
+            <Icon name="lucide:arrow-right" class="size-3.5 opacity-60 transition-[opacity,translate] duration-300 group-hover:translate-x-0.5 group-hover:opacity-100" />
+          </a>
+        </li>
+      )}
+      <li>
+        <a href="/resume.pdf" download title="Download résumé (PDF)" class="group link-sweep tap-target hover:text-accent text-muted-foreground inline-flex items-center gap-1">
+          Résumé (PDF)
+          <Icon name="lucide:arrow-down" class="size-3.5 opacity-60 transition-[opacity,translate] duration-300 group-hover:translate-y-0.5 group-hover:opacity-100" />
+        </a>
+      </li>
     </ul>
   </section>
 </Layout>

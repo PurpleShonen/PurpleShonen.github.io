@@ -121,6 +121,16 @@ export async function getRecentPosts(
   return posts.slice(0, count)
 }
 
+// Posts marked `featured` (newest first), topped up with the latest posts.
+export async function getFeaturedPosts(
+  count: number,
+): Promise<CollectionEntry<'blog'>[]> {
+  const posts = await getAllPosts()
+  const featured = posts.filter((post) => post.data.featured)
+  const rest = posts.filter((post) => !post.data.featured)
+  return [...featured, ...rest].slice(0, count)
+}
+
 export async function getSortedTags(): Promise<
   { tag: string; count: number }[]
 > {

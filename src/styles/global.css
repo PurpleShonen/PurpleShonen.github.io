@@ -180,3 +180,36 @@ html.theme-swap::view-transition-new(root) {
 [data-heading-link].text-foreground {
   color: var(--accent);
 }
+
+/* Inline text links keep their tight underline but get a 44px hit area. */
+@layer utilities {
+  .tap-target {
+    position: relative;
+  }
+  .tap-target::after {
+    content: '';
+    position: absolute;
+    inset: 50% -0.375rem auto;
+    height: 2.75rem;
+    translate: 0 -50%;
+  }
+}
+
+/* Print the page as it reads at rest: no loader, nothing held for an entrance. */
+@media print {
+  .site-loader,
+  .nav-progress {
+    display: none !important;
+  }
+  [data-headword],
+  [data-intro],
+  [data-media-reveal],
+  [data-reveal],
+  [data-article] img,
+  [data-article] .expressive-code {
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+}

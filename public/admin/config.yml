@@ -43,6 +43,7 @@ collections:
         value_field: "{{slug}}"
         display_fields: ["name"]
         multiple: true
+      - { label: "Featured on home", name: "featured", widget: "boolean", default: false, required: false, hint: "Featured posts fill the Writing section on the home page; the newest posts fill any space left" }
       - { label: "Draft", name: "draft", widget: "boolean", default: true }
       - label: "Body"
         name: "body"

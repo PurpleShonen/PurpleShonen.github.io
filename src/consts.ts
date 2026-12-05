@@ -7,7 +7,7 @@ export const SITE: Site = {
   href: 'https://purpleshonen.fyi',
   author: 'purpleshonen',
   locale: 'en-US',
-  featuredPostCount: 2,
+  featuredPostCount: 3,
   postsPerPage: 12,
 }
 
@@ -75,5 +75,6 @@ export const ICON_MAP: IconMap = {
   YouTube: 'lucide:youtube',
   Instagram: 'lucide:instagram',
   Email: 'lucide:mail',
+  Mastodon: 'lucide:at-sign',
   RSS: 'lucide:rss',
 }

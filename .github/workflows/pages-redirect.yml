@@ -1,0 +1,58 @@
+# The site is served from Cloudflare Workers at purpleshonen.fyi.
+# GitHub Pages cannot be switched off for a <user>.github.io repo, so this
+# publishes a single redirect page there instead: any path on
+# purpleshonen.github.io forwards to the same path on purpleshonen.fyi.
+name: Redirect GitHub Pages to purpleshonen.fyi
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/pages-redirect.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Write redirect page
+        run: |
+          mkdir site
+          cat > site/index.html <<'EOF'
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <title>PurpleShonen has moved</title>
+            <meta name="robots" content="noindex">
+            <link rel="canonical" href="https://purpleshonen.fyi/">
+            <meta http-equiv="refresh" content="0; url=https://purpleshonen.fyi/">
+            <script>
+              location.replace('https://purpleshonen.fyi' + location.pathname + location.search + location.hash)
+            </script>
+          </head>
+          <body>
+            <p>This site lives at <a href="https://purpleshonen.fyi/">purpleshonen.fyi</a>.</p>
+          </body>
+          </html>
+          EOF
+          cp site/index.html site/404.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -185,8 +185,11 @@
   })
 
   // Once islands and images have settled, recompute scroll positions.
+  // astro:page-load also fires on the very first load; while the intro
+  // loader is still up, leave the entrance to firstLoad() so it plays
+  // after the overlay lifts instead of behind it.
   document.addEventListener('astro:page-load', () => {
-    start()
+    if (!root.classList.contains('is-loading')) start()
     requestAnimationFrame(() => ScrollTrigger.refresh())
   })
   window.addEventListener('load', () => ScrollTrigger.refresh())
